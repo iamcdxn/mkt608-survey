@@ -298,7 +298,7 @@ const TXT = {
     step3H: 'Rate each plan from 1 to 100.',
     seeOptions: 'See all options',
     productLine: 'An online design app for making social posts, slides and posters from templates.',
-    productEx: 'Imagine Adobe, Figma and Canva each offer this same app, with the same features.',
+    productEx: 'Imagine Adobe, Figma and Canva each offer this same app. The features are identical; only the brand differs.',
     introP: '<b>Brand:</b> the core app is the same for every brand.',
     attrs: [
       ['brand', 'Brand', '', 'brand'],
@@ -309,13 +309,13 @@ const TXT = {
     ],
     modelShort: { Monthly: 'Monthly', Annual: 'Annual' },
     rateH: 'How to rate',
-    rateLine: "Assume you need a tool like this and pay for it yourself. Rate each plan on its own; you don't need to compare them. The more you'd want to subscribe, the higher the score.",
+    rateLine: "Assume you need a tool like this and pay for it yourself. Look at the whole plan (brand, price and what's included) before you rate it. The more you'd want to subscribe, the higher the score. You can rate a brand you like less lower, but still let the scores reflect how good each plan is.",
     firstPlan: 'See the first plan',
     planOf: (i, n) => `Plan ${i} of ${n}`, plan: i => `Plan ${i}`,
     perMonth: ' /month', commit: '12-month commitment', currency: '$',
     rowSub: 'Subscription', rowAI: 'AI credits', rowCollab: 'Cloud sync & collaboration',
     subMonthly: 'Monthly, cancel anytime', subAnnual: 'Annual',
-    note: '<p><b>Brand:</b> all three brands offer the same design app with the same features. Plans differ only in the price and the items listed above.</p><p><b>AI credits:</b> your allowance for generative AI features such as image generation and AI editing. "Limited" means a set number of uses per month.</p><p><b>Cloud sync &amp; collaboration:</b> real-time co-editing. You and others can work on the same file at the same time, and changes sync across devices.</p>',
+    note: '<p><b>Brand:</b> all three brands offer the same design app with the same features. Weigh your brand preference together with the price and the items listed above.</p><p><b>AI credits:</b> your allowance for generative AI features such as image generation and AI editing. "No credits" means no AI features at all, "Limited" means a set number of uses per month, and "Unlimited" means no cap.</p><p><b>Cloud sync &amp; collaboration:</b> real-time co-editing. You and others can work on the same file at the same time, and changes sync across devices.</p>',
     rateQ: 'How likely would you be to subscribe to this plan?',
     rateEmpty: 'Drag the slider or tap the bar', rateBad: 'Enter a whole number from 1 to 100',
     rateAria: v => `${v} out of 100`, notRated: 'not rated', numAria: 'Rating from 1 to 100',
@@ -356,7 +356,7 @@ const TXT = {
     step3H: '請為每個方案評分（1–100）。',
     seeOptions: '查看所有選項',
     productLine: '一款線上設計工具，用模板快速製作社群貼文、簡報與海報。',
-    productEx: '想像 Adobe、Figma、Canva 都推出了這款功能相同的工具。',
+    productEx: '想像 Adobe、Figma、Canva 各自推出了這同一款工具，功能完全一樣，只是品牌不同。',
     introP: '<b>品牌：</b>各品牌的核心功能相同。',
     attrs: [
       ['brand', '品牌', '', 'brand'],
@@ -367,13 +367,13 @@ const TXT = {
     ],
     modelShort: { Monthly: '月繳', Annual: '年繳' },
     rateH: '評分方式',
-    rateLine: '假設你需要這類工具，而且要自己付費。每個方案獨立評分，不需要互相比較；越想訂閱，分數就越高。',
+    rateLine: '假設你需要這類工具，而且要自己付費。請看完整個方案（品牌、價格和內容）再打分，越想訂閱，分數就越高。比較不喜歡的品牌可以給低一點，但仍請依方案條件給出高低差別。',
     firstPlan: '查看第一個方案',
     planOf: (i, n) => `方案 ${i} / ${n}`, plan: i => `方案 ${i}`,
     perMonth: ' /月', commit: '需簽 12 個月合約', currency: 'US$',
     rowSub: '訂閱方式', rowAI: 'AI 點數', rowCollab: '雲端同步協作',
     subMonthly: '月繳，可隨時取消', subAnnual: '年繳',
-    note: '<p><b>品牌：</b>三個品牌提供的是功能完全相同的設計工具，方案之間只差在上面列出的價格和項目。</p><p><b>AI 點數：</b>使用生成式 AI 功能（如 AI 生成圖片、AI 編輯）的額度。「有限額度」代表每月有固定的使用次數。</p><p><b>雲端同步協作：</b>可即時共同編輯。你和其他人能同時編輯同一份檔案，修改內容會自動同步到所有裝置。</p>',
+    note: '<p><b>品牌：</b>三個品牌推出的是同一款設計工具，功能完全一樣。請把品牌偏好和上面列出的價格、項目一起考慮來打分。</p><p><b>AI 點數：</b>使用生成式 AI 功能（如 AI 生成圖片、AI 編輯）的額度。不含 AI 功能＝完全不能用生成式 AI；每月有限次數＝每月有固定的使用額度；無限使用＝不限次數。</p><p><b>雲端同步協作：</b>可即時共同編輯。你和其他人能同時編輯同一份檔案，修改內容會自動同步到所有裝置。</p>',
     rateQ: '你訂閱這個方案的可能性有多高？',
     rateEmpty: '拖動滑桿或點選橫條', rateBad: '請輸入 1 到 100 的整數',
     rateAria: v => `${v} 分（滿分 100）`, notRated: '尚未評分', numAria: '評分 1 到 100',
@@ -402,7 +402,7 @@ const OPT = {
 
 /* Card values come from the Sheet in English; these are shown on the Chinese site. */
 /* A value not listed here is shown as written in the Sheet. */
-const CARD_ZH = { 'No credits': '無', 'Limited': '有限額度', 'Unlimited': '無限制', 'Included': '包含', 'Not included': '不包含' };
+const CARD_ZH = { 'No credits': '不含 AI 功能', 'Limited': '每月有限次數', 'Unlimited': '無限使用', 'Included': '包含', 'Not included': '不包含' };
 
 /* ---------- data ---------- */
 /* Used only when the page is opened outside Apps Script (local preview). Mirrors the Cards tab. */
