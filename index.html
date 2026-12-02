@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Software Plans Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* University of Michigan: Blue #00274C, Maize #FFCB05 */
+    --um-blue: #00274C; --um-maize: #FFCB05;
+    --bg: #f3f5f8; --surface: #ffffff; --text: #0f1b2b; --muted: #55606f; --line: #e1e5eb;
+    --accent: #00274C; --accent-soft: #e5ebf2; --accent-text: #ffffff; --danger: #c92a2a;
+    --highlight: #FFCB05;
+    --radius: 16px; --shadow: 0 1px 2px rgba(0,39,76,.06), 0 8px 24px rgba(0,39,76,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #001527; --surface: #0a2440; --text: #eef2f7; --muted: #9fb0c3; --line: #1f3a58;
+      --accent: #FFCB05; --accent-soft: #3a3410; --accent-text: #00274C; --danger: #ff8787;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+    }
+  }
+  /* Michigan touches */
+  .panel { border-top: 4px solid var(--highlight); }
+  .school { display: inline-flex; align-items: center; background: #ffffff; border-radius: 10px; padding: 8px 10px; margin: -4px 0 20px -10px; }
+  /* the source PNG (1200x277) has wide padding; the mark sits at x 92-1108, y 91-187. Crop with a small safety margin. */
+  .school { --h: 104px; }
+  .school .crop { width: calc(var(--h) * 1036 / 277); height: calc(var(--h) * 112 / 277); overflow: hidden; }
+  .school img { height: var(--h); width: auto; display: block; margin: calc(var(--h) * -83 / 277) 0 0 calc(var(--h) * -82 / 277); max-width: none; }
+  @media (max-width: 520px) { .school { --h: 84px; } }
+  .school-fallback { font-weight: 700; letter-spacing: .04em; color: var(--um-blue); font-size: 18px; padding: 6px 8px; }
+  .school-fallback b { color: var(--um-maize); background: var(--um-blue); padding: 0 6px; border-radius: 4px; margin-right: 6px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  html[lang="zh-Hant"] body { line-height: 1.65; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; min-height: 100vh; display: flex; flex-direction: column; }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; min-height: 28px; }
+  header.top .right { display: flex; align-items: center; gap: 12px; }
+  .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .lang { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 99px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .lang:hover { color: var(--text); border-color: var(--muted); }
+  .progress { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+  .progress > span { display: block; height: 100%; background: var(--highlight); border-radius: 99px; transition: width .35s ease; }
+  .panel { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px 24px; animation: in .28s ease; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .panel { animation: none; } .progress > span { transition: none; } }
+  h1 { font-size: 28px; line-height: 1.25; margin: 0 0 12px; letter-spacing: -.02em; }
+  h2 { font-size: 21px; line-height: 1.35; margin: 0 0 6px; letter-spacing: -.01em; }
+  p { margin: 0 0 14px; color: var(--muted); }
+  p b { color: var(--text); }
+  .meta { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin: 18px 0 24px; }
+  .meta b { color: var(--text); font-weight: 600; }
+  .q { margin-top: 24px; }
+  .q:first-of-type { margin-top: 8px; }
+  .q-title { font-weight: 600; margin-bottom: 4px; display: block; }
+  .q-hint { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+  .options { display: grid; gap: 8px; }
+  .opt {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+    padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface);
+    color: var(--text); font: inherit; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .opt:hover { border-color: var(--accent); }
+  .opt .box { width: 20px; height: 20px; flex: none; border: 1.5px solid var(--muted); border-radius: 50%; display: grid; place-items: center; }
+  .opt.multi .box { border-radius: 6px; }
+  .opt[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .opt[aria-checked="true"] .box { border-color: var(--accent); background: var(--accent); }
+  .opt[aria-checked="true"] .box::after { content: ""; width: 8px; height: 8px; border-radius: inherit; background: var(--surface); }
+  .opt.multi[aria-checked="true"] .box::after { width: 10px; height: 6px; background: none; border: 2px solid var(--surface); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px,-1px); border-radius: 0; }
+  input[type=text], input[type=number], textarea {
+    width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface);
+    color: var(--text); font: inherit;
+  }
+  input:focus, textarea:focus, .opt:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent-soft); border-color: var(--accent); outline-offset: 0; }
+  .money { position: relative; max-width: 220px; }
+  .money span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .money input { padding-left: 44px; }
+  textarea { min-height: 90px; resize: vertical; }
+  .actions { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin-top: 28px; }
+  .btn {
+    appearance: none; border: 0; border-radius: 12px; padding: 13px 22px; font: inherit; font-weight: 600; cursor: pointer;
+    background: var(--accent); color: var(--accent-text); transition: opacity .15s, transform .05s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn[disabled] { opacity: .4; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--muted); padding: 13px 8px; }
+  .btn.ghost:hover { color: var(--text); }
+  .err { color: var(--danger); font-size: 14px; margin-top: 12px; }
+
+  /* attribute explainer */
+  .attrs { display: grid; gap: 10px; margin: 18px 0 8px; }
+  .attr { display: flex; gap: 14px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+  .attr .ic { flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+  .attr b { display: block; }
+  .attr small { color: var(--muted); font-size: 14px; }
+
+  /* product card */
+  .plan { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin: 14px 0 22px; }
+  .plan-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 18px 18px 16px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .price { text-align: right; }
+  .price b { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .price small { color: var(--muted); font-size: 14px; }
+  .plan-rows { display: grid; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 18px; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row .ic { color: var(--muted); display: grid; place-items: center; }
+  .row span { color: var(--muted); flex: 1; }
+  .row b { font-weight: 600; text-align: right; }
+
+  /* 1-100 slider */
+  .readout { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 18px; }
+  .readout .score { font-size: 34px; font-weight: 700; letter-spacing: -.02em; min-width: 3ch; }
+  .readout .score small { font-size: 15px; font-weight: 500; color: var(--muted); }
+  .readout .score.empty { color: var(--muted); font-size: 15px; font-weight: 500; }
+  .readout input { width: 92px; flex: none; text-align: center; padding: 9px 10px; }
+  .slider { position: relative; padding: 6px 0 0; }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 36px; background: transparent; margin: 0; cursor: pointer;
+    --p: 50%;
+  }
+  input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(to right, var(--accent) 0 var(--p), var(--line) var(--p) 100%); }
+  input[type=range]::-moz-range-track { height: 8px; border-radius: 99px; background: linear-gradient(to right, var(--accent) 0 var(--p), var(--line) var(--p) 100%); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 50%; background: var(--surface); border: 3px solid var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+  input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--surface); border: 3px solid var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+  input[type=range].untouched::-webkit-slider-runnable-track { background: var(--line); }
+  input[type=range].untouched::-moz-range-track { background: var(--line); }
+  input[type=range].untouched::-webkit-slider-thumb { opacity: 0; }
+  input[type=range].untouched::-moz-range-thumb { opacity: 0; }
+  input[type=range]:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 4px; border-radius: 8px; }
+  .ticks { position: relative; height: 34px; margin: 2px 14px 0; font-size: 12px; color: var(--muted); }
+  .ticks span { position: absolute; transform: translateX(-50%); text-align: center; white-space: nowrap; line-height: 1.3; }
+  .ticks span::before { content: ""; display: block; width: 1px; height: 6px; background: var(--line); margin: 0 auto 3px; }
+  .anchors { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .anchors span:nth-child(2) { text-align: center; }
+  .anchors span:last-child { text-align: right; }
+  .kbd { font-size: 12px; color: var(--muted); margin-top: 14px; text-align: center; }
+  header.top .eyebrow, .lang { white-space: nowrap; }
+  .lang { flex: none; }
+  @media (max-width: 520px) {
+    #eyebrow { display: none; }
+    header.top { justify-content: flex-end; }
+    .wrap { padding-top: 16px; }
+    .panel { padding: 22px 18px; }
+    h1 { font-size: 24px; }
+    .kbd { display: none; }
+    .price b { font-size: 26px; }
+  }
+  /* product definition */
+  .product { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 12px; background: var(--accent-soft); margin: 16px 0 12px; }
+  .product .ic { flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--surface); color: var(--accent); display: grid; place-items: center; }
+  .product b { display: block; margin-bottom: 2px; }
+  .product small { color: var(--text); font-size: 14px; opacity: .85; }
+  .tagline { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  /* instructions page: compact attribute list */
+  .note-sm { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
+  .attr-list { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .arow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .arow + .arow { border-top: 1px solid var(--line); }
+  .arow .ic { flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+  .aname { flex: 1; min-width: 0; }
+  .aname b { display: block; font-size: 15px; font-weight: 600; }
+  .aname small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 55%; }
+  .chip { font-size: 13px; padding: 3px 10px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); white-space: nowrap; }
+  .howto { margin-top: 20px; padding: 14px 16px; border-radius: 12px; background: var(--bg); }
+  .howto b { display: block; font-size: 15px; }
+  .howto p { font-size: 14px; margin: 2px 0 12px; }
+  .mini-scale { height: 8px; border-radius: 99px; background: linear-gradient(to right, var(--line), var(--accent)); }
+  .howto .anchors { margin-top: 6px; }
+  /* small app badge beside "Plan N" */
+  .plan-title { display: flex; align-items: center; gap: 12px; }
+  .mini-app { flex: none; width: 38px; height: 38px; border-radius: 10px; color: #fff; display: grid; place-items: center; padding: 5px;
+    background: linear-gradient(145deg, #1d4f86, #00274C); box-shadow: 0 2px 5px rgba(0,39,76,.22); }
+  .app-icon svg { width: 38px; height: 38px; }
+  @media (max-width: 520px) { .app-icon svg { width: 34px; height: 34px; } }
+  /* instructions page: product as an app tile */
+  .app { display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: 16px; background: var(--accent-soft); margin: 16px 0 4px; }
+  .app-icon { flex: none; width: 60px; height: 60px; border-radius: 15px; color: #fff; display: grid; place-items: center;
+    background: linear-gradient(145deg, #1d4f86, #00274C); box-shadow: 0 4px 10px rgba(0,39,76,.25), inset 0 1px 0 rgba(255,255,255,.15); }
+  .app b { display: block; font-size: 17px; line-height: 1.4; font-weight: 650; }
+  .app small { display: block; font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+  @media (max-width: 520px) { .app { padding: 14px; gap: 14px; } .app-icon { width: 52px; height: 52px; border-radius: 13px; } }
+  /* instructions page: three numbered steps */
+  .steps { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 22px; }
+  .steps li { display: flex; gap: 14px; align-items: flex-start; }
+  .steps .num { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--um-maize); color: var(--um-blue); font-weight: 700; display: grid; place-items: center; font-size: 15px; }
+  .steps li > div { flex: 1; min-width: 0; padding-top: 3px; }
+  .steps b { display: block; font-size: 17px; line-height: 1.4; font-weight: 650; }
+  .steps small { display: block; font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+  .steps .mini-scale { margin-top: 12px; }
+  .steps .anchors { margin-top: 6px; font-size: 12px; }
+  .opts { margin-top: 8px; }
+  .opts summary { cursor: pointer; font-size: 13.5px; color: var(--accent); font-weight: 600; list-style: none; display: inline-flex; align-items: center; gap: 4px; }
+  .opts summary::-webkit-details-marker { display: none; }
+  .opts summary::after { content: '›'; transform: rotate(90deg); display: inline-block; transition: transform .15s; }
+  .opts[open] summary::after { transform: rotate(-90deg); }
+  .opts .attr-list { margin-top: 10px; }
+  .opts .aname b { font-size: 14px; }
+  @media (max-width: 520px) { .opts .chips { padding-left: 0; } .opts .arow .ic { display: none; } }
+  @media (max-width: 520px) {
+    .arow { flex-wrap: wrap; }
+    .chips { max-width: none; width: 100%; justify-content: flex-start; padding-left: 44px; }
+  }
+  /* brand logo + card footnote */
+  .logo-chip { display: inline-flex; align-items: center; gap: 8px; background: #ffffff; border-radius: 10px; padding: 6px 10px; border: 1px solid var(--line); }
+  .logo-chip img { height: 26px; width: auto; display: block; }
+  .logo-chip.icon img { height: 28px; }
+  .logo-chip span { color: #16181d; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+  .plan-note { font-size: 12.5px; line-height: 1.55; color: var(--muted); margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+  .plan-note b { color: var(--text); font-weight: 600; }
+  .plan-note p { margin: 0 0 4px; font-size: inherit; }
+  /* phones: keep the plan + slider on the first screen */
+  @media (max-width: 520px) {
+    header.top { margin-bottom: 10px; }
+    .progress { margin-bottom: 12px; }
+    .panel { padding-top: 18px; }
+    .plan { margin: 10px 0 14px; }
+    .plan-head { padding: 12px 14px; align-items: center; }
+    .price b { font-size: 24px; }
+    .price small { font-size: 12.5px; }
+    .row { padding: 9px 14px; font-size: 15px; }
+    .readout { margin: 8px 0 6px; }
+    .readout .score { font-size: 28px; }
+    .readout input { padding: 7px 8px; }
+    .anchors { font-size: 12px; }
+    .actions { margin-top: 18px; }
+    .logo-chip img { height: 22px; }
+    .logo-chip.icon img { height: 24px; }
+    .logo-chip span { font-size: 17px; }
+  }
+  .center { text-align: center; }
+  .check { width: 64px; height: 64px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin: 4px auto 18px; }
+  .spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; margin: 8px auto 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  footer { margin-top: auto; padding-top: 24px; text-align: center; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow" id="eyebrow"></div>
+    <div class="right"><div class="eyebrow" id="step"></div><button type="button" class="lang" id="langBtn"></button></div>
+  </header>
+  <div class="progress" id="progress" hidden><span id="bar" style="width:0"></span></div>
+  <main id="app" aria-live="polite"></main>
+  <footer id="footer"></footer>
+</div>
+
+<script>
+/* Language chosen by the server (Code.gs fills this in). In a local preview it stays as the raw tag. */
+window.SERVER_LANG = '<?= lang ?>';
+/* Show any start-up error on the page instead of a blank screen. */
+window.addEventListener('error', e => {
+  const a = document.getElementById('app');
+  if (a && !a.children.length) a.innerHTML = '<section class="panel"><b>Something went wrong while loading the survey.</b><pre style="white-space:pre-wrap;font-size:12px;color:#c92a2a">' +
+    String(e.message || e.error || 'Unknown error').replace(/</g, '&lt;') + (e.lineno ? ' (line ' + e.lineno + ')' : '') + '</pre></section>';
+});
+</script>
+<script>
+/* ======================================================================
+   Text in both languages. Answers are always saved in English (the keys
+   of OPT below), so both language versions land in the same columns.
+   ====================================================================== */
+const TXT = {
+  en: {
+    htmlLang: 'en', title: 'Design Software Plans Survey', switchTo: '中文',
+    eyebrow: 'Ross MKT 608 · Survey', footer: 'Anonymous survey for a University of Michigan Ross class project.',
+    back: 'Back', cont: 'Continue', loading: 'Loading…',
+    welcomeH: 'How do you choose a design tool plan?',
+    welcomeP1: "We're a team of Michigan Ross MBA students studying how people pick subscription plans for online design apps, the kind you use to make social media posts, presentations and posters (for example Adobe Express, Canva or Figma).",
+    productTitle: 'The product in this survey',
+    productDef: 'An online design app for everyday visual content such as social media posts, presentations, posters and flyers. You start from ready-made templates and edit with drag-and-drop, using fonts, stock images and brand colors. Finished designs export as images, PDFs or slides. Examples today: Adobe Express, Canva and Figma Buzz.',
+    productShort: 'Online design app · social posts, slides, posters',
+    welcomeP2: "You'll rate 12 plan options, one at a time. There are no right or wrong answers. We only want your honest reaction.",
+    meta: ['<b>About 4 minutes</b>', '<b>Anonymous</b>, no email collected', 'Works on phone or laptop'],
+    start: 'Start survey',
+    stepAbout: 'About you', stepHow: 'How it works', stepAlmost: 'Almost done',
+    s1H: 'First, a quick check',
+    qUsed: 'In the past 12 months, have you used any graphic design or design collaboration software (for school, work or personal projects)?',
+    qUsedHint: 'For example Adobe, Figma or Canva.',
+    s2H: 'Your current tools',
+    qTools: 'Which of these have you used in the past 12 months?', qToolsHint: 'Select all that apply.',
+    qPays: 'Do you currently pay for a design software subscription?',
+    qFreq: 'How often do you use design software?',
+    introH: 'How it works',
+    step2H: "You'll see 12 plans. Each one is a little different.",
+    step2P: 'Only the plan terms change: brand, price, subscription, AI credits and cloud sync. For annual plans, the price shown is the monthly equivalent.',
+    step3H: 'Rate each plan from 1 to 100.',
+    seeOptions: 'See all options',
+    productLine: 'An online design app for making social posts, slides and posters from templates.',
+    productEx: 'Imagine Adobe, Figma and Canva each offer this same app, with the same features.',
+    introP: '<b>Brand:</b> the core app is the same for every brand.',
+    attrs: [
+      ['brand', 'Brand', '', 'brand'],
+      ['tag', 'Monthly price', 'Annual plans show the monthly equivalent', 'price'],
+      ['repeat', 'Subscription', 'Annual = 12-month commitment', 'model'],
+      ['spark', 'AI credits', 'For AI image generation and editing', 'ai'],
+      ['users', 'Cloud sync & collaboration', 'Real-time co-editing with others', 'collab']
+    ],
+    modelShort: { Monthly: 'Monthly', Annual: 'Annual' },
+    rateH: 'How to rate',
+    rateLine: "Assume you need a tool like this and pay for it yourself. Rate each plan on its own; you don't need to compare them. The more you'd want to subscribe, the higher the score.",
+    firstPlan: 'See the first plan',
+    planOf: (i, n) => `Plan ${i} of ${n}`, plan: i => `Plan ${i}`,
+    perMonth: ' /month', commit: '12-month commitment', currency: '$',
+    rowSub: 'Subscription', rowAI: 'AI credits', rowCollab: 'Cloud sync & collaboration',
+    subMonthly: 'Monthly, cancel anytime', subAnnual: 'Annual',
+    note: '<p><b>Brand:</b> all three brands offer the same design app with the same features. Plans differ only in the price and the items listed above.</p><p><b>AI credits:</b> your allowance for generative AI features such as image generation and AI editing. "Limited" means a set number of uses per month.</p><p><b>Cloud sync &amp; collaboration:</b> real-time co-editing. You and others can work on the same file at the same time, and changes sync across devices.</p>',
+    rateQ: 'How likely would you be to subscribe to this plan?',
+    rateEmpty: 'Drag the slider or tap the bar', rateBad: 'Enter a whole number from 1 to 100',
+    rateAria: v => `${v} out of 100`, notRated: 'not rated', numAria: 'Rating from 1 to 100',
+    anchors: ['Extremely<br>unlikely', 'Not sure', 'Extremely<br>likely'],
+    nextPlan: 'Next plan', finish: 'Finish ratings', kbd: 'Tip: use the arrow keys to fine-tune, then press Enter.',
+    bgH: 'A few final questions',
+    qWtp: "What's the most you'd pay per month for the design tool you use most?", qWtpHint: 'Optional. US dollars.', moneyPrefix: 'US$',
+    qRole: 'Which best describes you?', qAge: 'What is your age group?',
+    qComments: 'Anything else that matters to you when choosing a design software plan?', optional: 'Optional.', typeHere: 'Type here…',
+    submit: 'Submit', saveErr: 'We could not save your answers. Please check your connection and press Submit again.',
+    saving: 'Saving your answers…',
+    doneH: 'Thank you!', doneP: 'Your response has been recorded. You can close this page.',
+    outH: 'Thanks for your time', outP: "This survey is for people who have used design software in the past year, so that's all we need from you."
+  },
+  zh: {
+    htmlLang: 'zh-Hant', title: '設計軟體訂閱方案問卷', switchTo: 'English',
+    eyebrow: 'Ross MKT 608 · 問卷', footer: '本問卷為密西根大學 Ross 商學院課堂專案，採匿名方式進行。',
+    back: '上一步', cont: '繼續', loading: '載入中…',
+    welcomeH: '你如何選擇設計軟體的訂閱方案？',
+    welcomeP1: '我們是密西根大學 Ross 商學院的 MBA 學生，正在研究大家如何選擇線上設計工具的訂閱方案，也就是用來製作社群貼文、簡報、海報的那類軟體（例如 Adobe Express、Canva、Figma）。',
+    productTitle: '本問卷中的產品',
+    productDef: '一款線上設計工具，用來製作日常視覺內容，例如社群貼文、簡報、海報與傳單。你可以從現成模板開始，用拖放方式編輯，並使用字型、圖庫素材與品牌色彩，完成後匯出成圖片、PDF 或簡報。目前市面上的例子：Adobe Express、Canva、Figma Buzz。',
+    productShort: '線上設計工具 · 社群貼文、簡報、海報',
+    welcomeP2: '接下來你會逐一看到 12 個方案並為它們評分。答案沒有對錯，請依你的真實想法作答即可。',
+    meta: ['<b>約 4 分鐘</b>', '<b>匿名</b>，不收集 Email', '手機、電腦皆可作答'],
+    start: '開始填答',
+    stepAbout: '關於你', stepHow: '填答說明', stepAlmost: '快完成了',
+    s1H: '首先，簡單確認一下',
+    qUsed: '過去 12 個月內，你是否曾因課業、工作或個人用途使用過平面設計或設計協作軟體？',
+    qUsedHint: '例如 Adobe、Figma 或 Canva。',
+    s2H: '你目前使用的工具',
+    qTools: '過去 12 個月內，你用過以下哪些工具？', qToolsHint: '可複選。',
+    qPays: '你目前有付費訂閱設計軟體嗎？',
+    qFreq: '你多常使用設計軟體？',
+    introH: '作答方式',
+    step2H: '接下來你會看到 12 個方案，每個方案的內容略有不同。',
+    step2P: '只差在方案條件：品牌、價格、訂閱方式、AI 點數和雲端同步協作。年繳方案顯示的是換算後的每月價格。',
+    step3H: '請為每個方案評分（1–100）。',
+    seeOptions: '查看所有選項',
+    productLine: '一款線上設計工具，用模板快速製作社群貼文、簡報與海報。',
+    productEx: '想像 Adobe、Figma、Canva 都推出了這款功能相同的工具。',
+    introP: '<b>品牌：</b>各品牌的核心功能相同。',
+    attrs: [
+      ['brand', '品牌', '', 'brand'],
+      ['tag', '每月價格', '年繳為換算後的每月價格', 'price'],
+      ['repeat', '訂閱方式', '年繳需綁約 12 個月', 'model'],
+      ['spark', 'AI 點數', '用於 AI 生成圖片與編輯', 'ai'],
+      ['users', '雲端同步協作', '能否與他人即時共同編輯', 'collab']
+    ],
+    modelShort: { Monthly: '月繳', Annual: '年繳' },
+    rateH: '評分方式',
+    rateLine: '假設你需要這類工具，而且要自己付費。每個方案獨立評分，不需要互相比較；越想訂閱，分數就越高。',
+    firstPlan: '查看第一個方案',
+    planOf: (i, n) => `方案 ${i} / ${n}`, plan: i => `方案 ${i}`,
+    perMonth: ' /月', commit: '需簽 12 個月合約', currency: 'US$',
+    rowSub: '訂閱方式', rowAI: 'AI 點數', rowCollab: '雲端同步協作',
+    subMonthly: '月繳，可隨時取消', subAnnual: '年繳',
+    note: '<p><b>品牌：</b>三個品牌提供的是功能完全相同的設計工具，方案之間只差在上面列出的價格和項目。</p><p><b>AI 點數：</b>使用生成式 AI 功能（如 AI 生成圖片、AI 編輯）的額度。「有限額度」代表每月有固定的使用次數。</p><p><b>雲端同步協作：</b>可即時共同編輯。你和其他人能同時編輯同一份檔案，修改內容會自動同步到所有裝置。</p>',
+    rateQ: '你訂閱這個方案的可能性有多高？',
+    rateEmpty: '拖動滑桿或點選橫條', rateBad: '請輸入 1 到 100 的整數',
+    rateAria: v => `${v} 分（滿分 100）`, notRated: '尚未評分', numAria: '評分 1 到 100',
+    anchors: ['極不可能', '不確定', '極有可能'],
+    nextPlan: '下一個方案', finish: '完成評分', kbd: '小提示：可用方向鍵微調，再按 Enter 前往下一個方案。',
+    bgH: '最後幾個問題',
+    qWtp: '對於你最常用的設計工具，你每月最多願意付多少錢？', qWtpHint: '選填，單位為新台幣。', moneyPrefix: 'NT$',
+    qRole: '以下哪一項最符合你的身分？', qAge: '你的年齡層是？',
+    qComments: '選擇設計軟體方案時，還有什麼對你來說很重要的嗎？', optional: '選填。', typeHere: '請在此輸入…',
+    submit: '送出', saveErr: '無法儲存你的答案，請確認網路連線後再按一次「送出」。',
+    saving: '正在儲存你的答案…',
+    doneH: '謝謝你！', doneP: '你的回覆已成功送出，可以關閉此頁面了。',
+    outH: '感謝你的參與', outP: '本問卷的對象是過去一年內使用過設計軟體的人，你的部分到這裡就完成了，謝謝！'
+  }
+};
+
+/* Answer options: key = value saved to the Sheet, zh = Chinese label. */
+const OPT = {
+  used: { 'Yes': '是', 'No': '否' },
+  tools: { 'Adobe (Photoshop, Illustrator, Express, etc.)': 'Adobe（Photoshop、Illustrator、Express 等）', 'Figma': 'Figma', 'Canva': 'Canva', 'Other design software': '其他設計軟體' },
+  pays: { 'Yes, I pay for it myself': '有，我自己付費', 'Yes, my employer or school pays': '有，由公司或學校付費', 'No, I only use free versions': '沒有，只使用免費版' },
+  freq: { 'Daily': '每天', 'A few times a week': '每週幾次', 'A few times a month': '每月幾次', 'Less than once a month': '每月不到一次' },
+  role: { 'Student': '學生', 'Designer or creative professional': '設計師或創意工作者', 'Marketing or business professional': '行銷或商業相關工作者', 'Product manager or engineer': '產品經理或工程師', 'Other': '其他' },
+  age: { 'Under 25': '25 歲以下', '25–34': '25–34 歲', '35–44': '35–44 歲', '45–54': '45–54 歲', '55 or older': '55 歲以上', 'Prefer not to say': '不願透露' }
+};
+
+/* Card values come from the Sheet in English; these are shown on the Chinese site. */
+/* A value not listed here is shown as written in the Sheet. */
+const CARD_ZH = { 'No credits': '無', 'Limited': '有限額度', 'Unlimited': '無限制', 'Included': '包含', 'Not included': '不包含' };
+
+/* ---------- data ---------- */
+/* Used only when the page is opened outside Apps Script (local preview). Mirrors the Cards tab. */
+const DEMO_CARDS = [
+  [1,'Adobe','$9.99','Monthly','Limited','Included','NT$330'],[2,'Adobe','$9.99','Annual','Unlimited','Not included','NT$330'],
+  [3,'Adobe','$14.99','Annual','No credits','Not included','NT$490'],[4,'Adobe','$19.99','Monthly','No credits','Included','NT$660'],
+  [5,'Figma','$9.99','Annual','No credits','Included','NT$330'],[6,'Figma','$14.99','Monthly','Limited','Not included','NT$490'],
+  [7,'Figma','$14.99','Monthly','Unlimited','Included','NT$490'],[8,'Figma','$19.99','Annual','Limited','Not included','NT$660'],
+  [9,'Canva','$9.99','Monthly','No credits','Not included','NT$330'],[10,'Canva','$14.99','Annual','Limited','Included','NT$490'],
+  [11,'Canva','$19.99','Monthly','Unlimited','Not included','NT$660'],[12,'Canva','$19.99','Annual','Unlimited','Included','NT$660']
+].map(r => ({ id: r[0], brand: r[1], price: r[2], model: r[3], ai: r[4], collab: r[5], priceTwd: r[6] }));
+
+const BRAND_COLORS = { adobe: '#e03131', figma: '#7048e8', canva: '#0ca5b0' };
+/* Logos load from Wikimedia. wordmark: true = the image already shows the brand name. */
+/* If an image fails to load, the card falls back to a colored dot and the brand name. */
+const BRAND_LOGOS = {
+  adobe: { src: 'https:\/\/upload.wikimedia.org/wikipedia/commons/6/6e/Adobe_Corporate_logo.svg', wordmark: true },
+  figma: { src: 'https:\/\/upload.wikimedia.org/wikipedia/commons/3/33/Figma-logo.svg', wordmark: false },
+  canva: { src: 'https:\/\/upload.wikimedia.org/wikipedia/en/b/bb/Canva_Logo.svg', wordmark: true }
+};
+const ICONS = {
+  tag: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+  repeat: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  spark: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>',
+  cloud: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 12 3.5 3.5 0 0 0 6 19h11.5Z"/></svg>',
+  layout: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>',
+  users: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  brand: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>',
+  check: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+};
+
+const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+/* Apps Script web app that stores responses. Used when this page is hosted outside Apps Script (GitHub Pages).
+   Written with \/\/ because Apps Script strips text after a double slash. */
+const API_URL = 'https:\/\/script.google.com/macros/s/AKfycbwmVVNrIih0MkLRwMoN0Mma2ZpSLtsWuSHbmYiBBlgquYz65VcThs4Y70tXqH-KTFOa/exec';
+const USE_API = !HAS_GAS && /^https?:$/.test(location.protocol);
+
+const S = {
+  lang: 'en', screen: 'welcome', cards: [], order: [], idx: 0, ratings: {},
+  started: null, id: Math.random().toString(36).slice(2, 10).toUpperCase(),
+  a: { used: '', tools: [], pays: '', freq: '', wtp: '', role: '', age: '', comments: '' }
+};
+let T = TXT.en;
+
+/* ---------- helpers ---------- */
+const $app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const label = (key, v) => S.lang === 'zh' ? (OPT[key][v] || v) : v;
+const cardVal = v => S.lang === 'zh' ? (CARD_ZH[v] || v) : v;
+/* Chinese site shows the NT$ price from the Cards tab (column L); English shows US$. */
+const priceOf = c => S.lang === 'zh' ? (c.priceTwd || String(c.price).replace(/^\$/, 'US$')) : c.price;
+/* The levels of one attribute, read from the cards so they always match the Sheet. */
+const LEVEL_ORDER = { brand: ['Adobe', 'Figma', 'Canva'], model: ['Monthly', 'Annual'], ai: ['No credits', 'Limited', 'Unlimited'], collab: ['Not included', 'Included'] };
+function levelsOf(key) {
+  if (key === 'price') {
+    const num = s => Number(String(s).replace(/[^0-9.]/g, ''));
+    return [...new Set(S.cards.map(priceOf))].sort((a, b) => num(a) - num(b));
+  }
+  const order = LEVEL_ORDER[key] || [], rank = v => (order.indexOf(v) + 1) || 99;
+  const vals = [...new Set(S.cards.map(c => c[key]))].sort((a, b) => rank(a) - rank(b));
+  return vals.map(v => key === 'model' ? (T.modelShort[v] || v) : key === 'brand' ? v : cardVal(v));
+}
+function brandHTML(c) {
+  const key = c.brand.toLowerCase(), logo = BRAND_LOGOS[key];
+  const dot = `<span class="brand"><span class="dot" style="background:${BRAND_COLORS[key] || 'var(--muted)'}"></span>${esc(c.brand)}</span>`;
+  if (!logo) return dot;
+  /* On a failed image load, swap the whole chip for the dot + name. */
+  return `<span class="logo-chip ${logo.wordmark ? '' : 'icon'}" data-fallback="${esc(dot)}">` +
+    `<img src="${logo.src}" alt="${esc(c.brand)}" referrerpolicy="no-referrer" onerror="this.parentNode.outerHTML=this.parentNode.dataset.fallback">` +
+    `${logo.wordmark ? '' : `<span>${esc(c.brand)}</span>`}</span>`;
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function setChrome(step, pct) {
+  document.getElementById('step').textContent = step || '';
+  const p = document.getElementById('progress');
+  p.hidden = pct == null; if (pct != null) document.getElementById('bar').style.width = pct + '%';
+}
+function go(screen) { S.screen = screen; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function setLang(l) {
+  S.lang = l === 'zh' ? 'zh' : 'en'; T = TXT[S.lang];
+  document.documentElement.lang = T.htmlLang; document.title = T.title;
+  document.getElementById('eyebrow').textContent = T.eyebrow;
+  document.getElementById('footer').textContent = T.footer;
+  document.getElementById('langBtn').textContent = T.switchTo;
+}
+
+function single(key, title, hint) {
+  return `<div class="q" role="radiogroup" aria-label="${esc(title)}"><div class="q-title">${esc(title)}</div>${hint ? `<div class="q-hint">${esc(hint)}</div>` : ''}
+    <div class="options">${Object.keys(OPT[key]).map(o => `<button type="button" class="opt" role="radio" aria-checked="${S.a[key] === o}" data-single="${key}" data-val="${esc(o)}"><span class="box"></span>${esc(label(key, o))}</button>`).join('')}</div></div>`;
+}
+function multi(key, title, hint) {
+  return `<div class="q"><div class="q-title">${esc(title)}</div>${hint ? `<div class="q-hint">${esc(hint)}</div>` : ''}
+    <div class="options">${Object.keys(OPT[key]).map(o => `<button type="button" class="opt multi" role="checkbox" aria-checked="${S.a[key].includes(o)}" data-multi="${key}" data-val="${esc(o)}"><span class="box"></span>${esc(label(key, o))}</button>`).join('')}</div></div>`;
+}
+
+/* palette + brush app icon (intro tile and plan cards) */
+const APP_ICON = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5a8.5 8.5 0 1 1 8.4-9.8c.2 1.4-.9 2.6-2.3 2.6h-2.1a1.6 1.6 0 0 0-1.2 2.7l.3.3a1.6 1.6 0 0 1-1.2 2.7z" fill="#fff" fill-opacity=".14"/><circle cx="6.6" cy="12.2" r="1.35" fill="#FFCB05" stroke="none"/><circle cx="7.8" cy="7.9" r="1.35" fill="#ff7a6b" stroke="none"/><circle cx="11.9" cy="6.2" r="1.35" fill="#7cc4ff" stroke="none"/><circle cx="15.6" cy="8.4" r="1.35" fill="#8be0a4" stroke="none"/><path d="M22 12.6l-5.6 6.1" stroke-width="2.2"/><path d="M16.4 18.7c-.9-.6-2.1-.4-2.6.6-.4.8-.2 2.1-1.3 2.7 1.8.5 3.6.1 4.3-1 .5-.8.3-1.7-.4-2.3z" fill="#FFCB05" stroke="#FFCB05" stroke-width="1"/></svg>';
+
+/* ---------- screens ---------- */
+const VIEWS = {
+  welcome() {
+    setChrome('', null);
+    return `<section class="panel">
+      <div class="school"><div class="crop"><img src="https:\/\/upload.wikimedia.org/wikipedia/commons/4/44/MichiganRoss_Primary_horizontal_logo.png" alt="Michigan Ross"
+        onerror="this.parentNode.replaceWith(Object.assign(document.createElement('span'),{className:'school-fallback',innerHTML:'<b>M</b> MICHIGAN ROSS'}))"></div></div>
+      <h1>${T.welcomeH}</h1>
+      <p>${T.welcomeP1}</p>
+      <p>${T.welcomeP2}</p>
+      <div class="meta">${T.meta.map(m => `<div>${m}</div>`).join('')}</div>
+      <div class="actions" style="justify-content:flex-end"><button class="btn" data-go="screen1" ${S.cards.length ? '' : 'disabled'}>${S.cards.length ? T.start : T.loading}</button></div>
+    </section>`;
+  },
+  screen1() {
+    setChrome(T.stepAbout, null);
+    return `<section class="panel">
+      <h2>${T.s1H}</h2>
+      ${single('used', T.qUsed, T.qUsedHint)}
+      <div class="actions"><button class="btn ghost" data-go="welcome">${T.back}</button><button class="btn" data-next ${S.a.used ? '' : 'disabled'}>${T.cont}</button></div>
+    </section>`;
+  },
+  screen2() {
+    setChrome(T.stepAbout, null);
+    const ok = S.a.tools.length && S.a.pays && S.a.freq;
+    return `<section class="panel">
+      <h2>${T.s2H}</h2>
+      ${multi('tools', T.qTools, T.qToolsHint)}
+      ${single('pays', T.qPays)}
+      ${single('freq', T.qFreq)}
+      <div class="actions"><button class="btn ghost" data-go="screen1">${T.back}</button><button class="btn" data-go="intro" ${ok ? '' : 'disabled'}>${T.cont}</button></div>
+    </section>`;
+  },
+  intro() {
+    setChrome(T.stepHow, null);
+    return `<section class="panel">
+      <h2>${T.introH}</h2>
+      <div class="app">
+        <div class="app-icon" aria-hidden="true">${APP_ICON}</div>
+        <div><b>${T.productLine}</b><small>${T.productEx}</small></div>
+      </div>
+      <ol class="steps">
+        <li><span class="num">1</span><div><b>${T.step2H}</b><small>${T.step2P}</small>
+          <details class="opts"><summary>${T.seeOptions}</summary>
+            <div class="attr-list">${T.attrs.map(([ic, name, hint, key]) => `<div class="arow"><div class="ic">${ICONS[ic]}</div>
+              <div class="aname"><b>${name}</b>${hint ? `<small>${hint}</small>` : ''}</div>
+              <div class="chips">${levelsOf(key).map(v => `<span class="chip">${esc(v)}</span>`).join('')}</div></div>`).join('')}</div>
+          </details></div></li>
+        <li><span class="num">2</span><div><b>${T.step3H}</b><small>${T.rateLine}</small>
+          <div class="mini-scale"></div>
+          <div class="anchors"><span>1 · ${T.anchors[0].replace('<br>', ' ')}</span><span>50 · ${T.anchors[1]}</span><span>100 · ${T.anchors[2].replace('<br>', ' ')}</span></div></div></li>
+      </ol>
+      <div class="actions"><button class="btn ghost" data-go="screen2">${T.back}</button><button class="btn" data-begin>${T.firstPlan}</button></div>
+    </section>`;
+  },
+  card() {
+    const n = S.order.length, c = S.order[S.idx], cur = S.ratings[c.id];
+    setChrome(T.planOf(S.idx + 1, n), Math.round((S.idx / n) * 100));
+    const annual = /annual/i.test(c.model);
+    const row = (ic, lab, val) => `<div class="row"><div class="ic">${ICONS[ic]}</div><span>${lab}</span><b>${esc(val)}</b></div>`;
+    return `<section class="panel">
+      <div class="plan-title"><span class="mini-app" aria-hidden="true">${APP_ICON}</span>
+        <div><div class="eyebrow">${T.plan(S.idx + 1)}</div><div class="tagline">${T.productShort}</div></div></div>
+      <div class="plan">
+        <div class="plan-head">
+          <div>${brandHTML(c)}</div>
+          <div class="price"><b>${esc(priceOf(c))}</b><small>${T.perMonth}</small>${annual ? `<br><small>${T.commit}</small>` : ''}</div>
+        </div>
+        <div class="plan-rows">
+          ${row('repeat', T.rowSub, annual ? T.subAnnual : T.subMonthly)}
+          ${row('spark', T.rowAI, cardVal(c.ai))}
+          ${row('users', T.rowCollab, cardVal(c.collab))}
+        </div>
+      </div>
+      <div class="q-title" id="rate-q">${T.rateQ}</div>
+      <div class="readout">
+        <div class="score ${cur ? '' : 'empty'}" id="score">${cur ? `${cur}<small> / 100</small>` : T.rateEmpty}</div>
+        <input type="number" id="num" inputmode="numeric" min="1" max="100" step="1" value="${cur || ''}" placeholder="1–100" aria-label="${T.numAria}">
+      </div>
+      <div class="slider">
+        <input type="range" id="rng" min="1" max="100" step="1" value="${cur || 50}" class="${cur ? '' : 'untouched'}" style="--p:${cur ? ((cur - 1) / 99) * 100 : 0}%" aria-labelledby="rate-q" aria-valuetext="${cur ? T.rateAria(cur) : T.notRated}">
+        <div class="ticks">${[1, 25, 50, 75, 100].map(v => `<span style="left:${((v - 1) / 99) * 100}%">${v}</span>`).join('')}</div>
+      </div>
+      <div class="anchors">${T.anchors.map(a => `<span>${a}</span>`).join('')}</div>
+      <div class="actions"><button class="btn ghost" data-prev>${T.back}</button><button class="btn" data-nextcard ${cur ? '' : 'disabled'}>${S.idx === n - 1 ? T.finish : T.nextPlan}</button></div>
+      <div class="kbd">${T.kbd}</div>
+      <div class="plan-note">${T.note}</div>
+    </section>`;
+  },
+  background() {
+    setChrome(T.stepAlmost, 100);
+    const ok = S.a.role && S.a.age;
+    return `<section class="panel">
+      <h2>${T.bgH}</h2>
+      <div class="q"><label class="q-title" for="wtp">${T.qWtp}</label><div class="q-hint">${T.qWtpHint}</div>
+        <div class="money"><span>${T.moneyPrefix}</span><input id="wtp" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(S.a.wtp)}" placeholder="0.00"></div></div>
+      ${single('role', T.qRole)}
+      ${single('age', T.qAge)}
+      <div class="q"><label class="q-title" for="comments">${T.qComments}</label><div class="q-hint">${T.optional}</div>
+        <textarea id="comments" placeholder="${T.typeHere}">${esc(S.a.comments)}</textarea></div>
+      <div class="actions"><button class="btn ghost" data-backtocards>${T.back}</button><button class="btn" data-submit ${ok ? '' : 'disabled'}>${T.submit}</button></div>
+      <div class="err" id="err" hidden></div>
+    </section>`;
+  },
+  sending() { setChrome('', null); return `<section class="panel center"><div class="spinner"></div><p>${T.saving}</p></section>`; },
+  done() { setChrome('', null); return `<section class="panel center"><div class="check">${ICONS.check}</div><h1>${T.doneH}</h1><p>${T.doneP}</p></section>`; },
+  screenedOut() { setChrome('', null); return `<section class="panel center"><div class="check">${ICONS.check}</div><h1>${T.outH}</h1><p>${T.outP}</p></section>`; }
+};
+
+let lastKey = '';
+function render() {
+  const key = S.screen + ':' + S.idx;
+  $app.innerHTML = VIEWS[S.screen]();
+  /* Only animate when the screen changes, not when an answer is picked. */
+  if (key === lastKey) { const p = $app.querySelector('.panel'); if (p) p.style.animation = 'none'; }
+  lastKey = key;
+}
+
+/* ---------- submit ---------- */
+function payload(status) {
+  return {
+    id: S.id, status, lang: S.lang, duration: Math.round((Date.now() - (S.started || Date.now())) / 1000),
+    used: S.a.used, tools: S.a.tools, pays: S.a.pays, freq: S.a.freq,
+    ratings: S.ratings, order: S.order.map(c => c.id),
+    wtp: S.a.wtp, role: S.a.role, age: S.a.age, comments: S.a.comments
+  };
+}
+function send(status, onOk, onFail) {
+  const data = payload(status);
+  if (HAS_GAS) { google.script.run.withSuccessHandler(onOk).withFailureHandler(onFail).submitResponse(data); return; }
+  if (USE_API) {
+    /* text/plain body keeps this a simple request (no CORS preflight), which Apps Script accepts. */
+    fetch(API_URL, { method: 'POST', body: JSON.stringify(data) })
+      .then(r => r.json())
+      .then(res => (res && res.ok ? onOk() : onFail(new Error((res && res.error) || 'Save failed'))))
+      .catch(onFail);
+    return;
+  }
+  console.log('Preview mode, would save:', data); setTimeout(onOk, 600);
+}
+
+/* ---------- events ---------- */
+function captureInputs() {
+  const w = document.getElementById('wtp'); if (w) S.a.wtp = w.value.trim();
+  const c = document.getElementById('comments'); if (c) S.a.comments = c.value;
+}
+/* Update the rating in place (no re-render) so dragging the slider stays smooth. */
+function setRating(v, from) {
+  v = Math.round(Number(v));
+  const valid = v >= 1 && v <= 100;
+  const id = S.order[S.idx].id;
+  if (valid) S.ratings[id] = v; else delete S.ratings[id];
+  const rng = document.getElementById('rng'), num = document.getElementById('num');
+  const score = document.getElementById('score'), next = document.querySelector('[data-nextcard]');
+  if (valid) {
+    rng.classList.remove('untouched');
+    if (from !== 'rng') rng.value = v;
+    rng.style.setProperty('--p', ((v - 1) / 99) * 100 + '%');
+    rng.setAttribute('aria-valuetext', T.rateAria(v));
+    if (from !== 'num') num.value = v;
+    score.className = 'score'; score.innerHTML = v + '<small> / 100</small>';
+  } else {
+    score.className = 'score empty'; score.textContent = T.rateBad;
+  }
+  next.disabled = !valid;
+}
+function nextCard() {
+  if (S.idx < S.order.length - 1) { S.idx++; render(); } else go('background');
+}
+
+$app.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || t.disabled) return;
+  captureInputs();
+  const d = t.dataset;
+  if (d.go) { if (d.go === 'screen1' && !S.started) S.started = Date.now(); go(d.go); }
+  else if (d.single) { S.a[d.single] = d.val; render(); }
+  else if (d.multi) { const arr = S.a[d.multi], i = arr.indexOf(d.val); i < 0 ? arr.push(d.val) : arr.splice(i, 1); render(); }
+  else if ('next' in d) {
+    if (S.a.used === 'No') { go('sending'); send('screened_out', () => go('screenedOut'), () => go('screenedOut')); }
+    else go('screen2');
+  }
+  else if ('begin' in d) { if (!S.order.length) S.order = shuffle(S.cards); S.idx = 0; go('card'); }
+  else if ('nextcard' in d) nextCard();
+  else if ('prev' in d) { if (S.idx > 0) { S.idx--; render(); } else go('intro'); }
+  else if ('backtocards' in d) { S.idx = S.order.length - 1; go('card'); }
+  else if ('submit' in d) {
+    go('sending');
+    send('complete', () => go('done'), err => {
+      go('background');
+      const el = document.getElementById('err');
+      el.hidden = false; el.textContent = T.saveErr + (err && err.message ? ' (' + err.message + ')' : '');
+    });
+  }
+});
+$app.addEventListener('input', e => {
+  if (e.target.id === 'rng') setRating(e.target.value, 'rng');
+  else if (e.target.id === 'num') setRating(e.target.value, 'num');
+  else captureInputs();
+});
+/* A tap on the bar at its current value fires no input event, so count the tap too. */
+$app.addEventListener('pointerup', e => { if (e.target.id === 'rng') setRating(e.target.value, 'rng'); });
+document.addEventListener('keydown', e => {
+  if (S.screen !== 'card' || e.key !== 'Enter') return;
+  if (S.ratings[S.order[S.idx].id]) { e.preventDefault(); nextCard(); }
+});
+document.getElementById('langBtn').addEventListener('click', () => { captureInputs(); setLang(S.lang === 'zh' ? 'en' : 'zh'); render(); });
+
+/* ---------- boot ---------- */
+/* Language comes from the link: ...?lang=zh shows Chinese, anything else English. */
+const isZh = v => /^(zh|tw|zh-tw|zh-hant)$/i.test(v || '');
+function boot(langParam) {
+  setLang(isZh(langParam) ? 'zh' : 'en');
+  render();
+  const loaded = cards => { S.cards = cards && cards.length ? cards : DEMO_CARDS; if (S.screen === 'welcome') render(); };
+  if (HAS_GAS) google.script.run.withSuccessHandler(loaded).withFailureHandler(() => loaded(DEMO_CARDS)).getCards();
+  else if (USE_API) fetch(API_URL + '?api=cards').then(r => r.json()).then(d => loaded(d && d.cards)).catch(() => loaded(DEMO_CARDS));
+  else loaded(DEMO_CARDS);
+}
+if (/^(zh|en)$/.test(window.SERVER_LANG)) boot(window.SERVER_LANG);
+else if (HAS_GAS && google.script.url) {
+  let started = false;
+  const start = l => { if (!started) { started = true; boot(l); } };
+  google.script.url.getLocation(loc => start(loc.parameter && loc.parameter.lang));
+  setTimeout(() => start(''), 2000);   /* never leave the page blank */
+} else boot(new URLSearchParams(location.search).get('lang'));
+</script>
+</body>
+</html>
