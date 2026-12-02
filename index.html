@@ -243,6 +243,7 @@
   .spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; margin: 8px auto 16px; }
   @keyframes spin { to { transform: rotate(360deg); } }
   footer { margin-top: auto; padding-top: 24px; text-align: center; font-size: 12px; color: var(--muted); }
+.intro-h{line-height:1.35;text-wrap:balance}
 </style>
 </head>
 <body>
@@ -298,7 +299,7 @@ const TXT = {
     step3H: 'Rate each plan from 1 to 100.',
     seeOptions: 'See all options',
     productLine: 'An online design app for making social posts, slides and posters from templates.',
-    productEx: 'Imagine Adobe, Figma and Canva each offer this same app. The features are identical; only the brand differs.',
+    productEx: 'Imagine Adobe, Figma and Canva each offer the same app. The features are identical; only the brand differs.',
     introP: '<b>Brand:</b> the core app is the same for every brand.',
     attrs: [
       ['brand', 'Brand', '', 'brand'],
@@ -356,7 +357,7 @@ const TXT = {
     step3H: '請為每個方案評分（1–100）。',
     seeOptions: '查看所有選項',
     productLine: '一款線上設計工具，用模板快速製作社群貼文、簡報與海報。',
-    productEx: '想像 Adobe、Figma、Canva 各自推出了這同一款工具，功能完全一樣，只是品牌不同。',
+    productEx: '想像 Adobe、Figma、Canva 各自推出了同一款工具，功能完全一樣，只是品牌不同。',
     introP: '<b>品牌：</b>各品牌的核心功能相同。',
     attrs: [
       ['brand', '品牌', '', 'brand'],
@@ -537,10 +538,10 @@ const VIEWS = {
   intro() {
     setChrome(T.stepHow, null);
     return `<section class="panel">
-      <h2>${T.introH}</h2>
+      <h2 class="intro-h">${T.productEx}</h2>
       <div class="app">
         <div class="app-icon" aria-hidden="true">${APP_ICON}</div>
-        <div><b>${T.productLine}</b><small>${T.productEx}</small></div>
+        <div><b>${T.productLine}</b></div>
       </div>
       <ol class="steps">
         <li><span class="num">1</span><div><b>${T.step2H}</b><small>${T.step2P}</small>
